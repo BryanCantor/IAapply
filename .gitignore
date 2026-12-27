@@ -1,0 +1,33 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / PWA
+node_modules/
+dist/
+build/
+
+# Docker / Datos locales / Backups
+postgres_data/
+ollama_data/
+*.sql
+*.dump
+*.bak
+
+# Cloudflare Tunnel credentials
+*.json
+!package.json
+!tsconfig.json
+!manifest.json
+
+# Sistema / Editores
+.DS_Store
+.vscode/
+.idea/
