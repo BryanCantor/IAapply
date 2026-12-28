@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cantoroz · Monitor Financiero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #111115;
+      --border: #232329;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --fiat: #3b82f6;
+      --crypto: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #181825 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .brand h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: var(--accent);
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #34343f;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .symbol {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .name {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 0.15rem;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .badge.fiat {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    .badge.crypto {
+      background: rgba(168, 85, 247, 0.15);
+      color: #c084fc;
+    }
+
+    .price-cop {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .price-usd {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Cantoroz<span>.uk</span></h1>
+        <p>Monitor de divisas y criptomonedas · IAapply</p>
+      </div>
+      <div class="actions">
+        <span class="status-pill"><span class="dot"></span> En línea</span>
+        <button onclick="cargarPrecios()">Actualizar</button>
+      </div>
+    </header>
+
+    <main id="grid" class="grid">
+      <div class="card"><p style="color: var(--muted)">Cargando precios...</p></div>
+    </main>
+
+    <footer>
+      <p id="ultima-act">Sincronizando con PostgreSQL...</p>
+    </footer>
+  </div>
+
+  <script>
+    const fmtCOP = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 2
+    });
+
+    const fmtUSD = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6
+    });
+
+    async function cargarPrecios() {
+      const grid = document.getElementById('grid');
+      const footer = document.getElementById('ultima-act');
+      try {
+        const res = await fetch('/api/precios');
+        if (!res.ok) throw new Error('Error consultando API');
+        const json = await res.json();
+
+        grid.innerHTML = json.datos.map(item => `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <div class="symbol">${item.simbolo}</div>
+                <div class="name">${item.nombre}</div>
+              </div>
+              <span class="badge ${item.tipo}">${item.tipo}</span>
+            </div>
+            <div>
+              <div class="price-cop">${fmtCOP.format(item.precio_cop)}</div>
+              <div class="price-usd">${fmtUSD.format(item.precio_usd)} USD</div>
+            </div>
+            <div class="card-footer">
+              <span>${item.fecha}</span>
+              <span>${item.fuente}</span>
+            </div>
+          </article>
+        `).join('');
+
+        const ahora = new Date().toLocaleTimeString('es-CO');
+        footer.textContent = `Última actualización: ${ahora} · Datos servidos desde api.cantoroz.uk`;
+      } catch (err) {
+        grid.innerHTML = `<div class="card"><p style="color:#f87171">No se pudieron cargar los precios.</p></div>`;
+        footer.textContent = 'Verifica que el servicio iaapply-api esté activo.';
+      }
+    }
+
+    cargarPrecios();
+  </script>
+</body>
+</html>

@@ -4,18 +4,20 @@ from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 load_dotenv()
 
 app = FastAPI(title="Cantoroz API - IAapply")
 
-# Permite que tu futura PWA en otro subdominio consulte esta API sin bloqueos
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+FRONTEND_INDEX = os.path.join(os.path.dirname(__file__), "..", "frontend", "index.html")
 
 def get_db_connection():
     return psycopg2.connect(
@@ -29,7 +31,7 @@ def get_db_connection():
 
 @app.get("/")
 def root():
-    return {"status": "ok", "servicio": "api.cantoroz.uk"}
+    return FileResponse(FRONTEND_INDEX)
 
 @app.get("/api/precios")
 def obtener_ultimos_precios():
