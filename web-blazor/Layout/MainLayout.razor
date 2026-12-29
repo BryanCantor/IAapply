@@ -1,0 +1,12 @@
+@inherits LayoutComponentBase
+<div style="background-color: #09090b; min-height: 100vh; display: flex; flex-direction: column;">
+    <header style="width: 100%; background-color: #09090b; border-bottom: 1px solid #27272a; position: sticky; top: 0; z-index: 50;">
+        <NavMenu />
+    </header>
+
+    <main style="flex: 1; background-color: #09090b; color: #f4f4f5; width: 100%;">
+        <article class="content px-3" style="padding-top: 1rem;">
+            @Body
+        </article>
+    </main>
+</div>

@@ -1,0 +1,1 @@
+/home/bacantor20/proyectos/IAapply/web-blazor/publish/web.config
