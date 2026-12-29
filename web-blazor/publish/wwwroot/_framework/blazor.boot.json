@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "web-blazor",
   "resources": {
-    "hash": "sha256-PFMaNNEDYADifuJenSEHRrOv6c+ec/BnXvS0RWN61Oc=",
+    "hash": "sha256-R+RLAN8Ax2cv5Q6CAgvnHRkdAsVyKRNn1oTRai60Am8=",
     "jsModuleNative": {
       "dotnet.native.8.0.34.azk4w9iumw.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -48,7 +48,7 @@
       "System.Text.Encodings.Web.wasm": "sha256-hYGsWIBoI7enZuon+uIduBZKYMC5GAC/kGBuDDjPIdU=",
       "System.Text.Json.wasm": "sha256-VrcFFGsZVGA0nIUujQTuPFjHoKfadFDQ413o8GAvH/Q=",
       "System.Text.RegularExpressions.wasm": "sha256-8mQouXrPpSmDlQ3BG2VOuESVNzum9iuzZZkaZuI3Tiw=",
-      "web-blazor.wasm": "sha256-ZvwGhX27vA7Rq0xDKbKpvbO/COsvHsHv+8u5STBZT7Y="
+      "web-blazor.wasm": "sha256-tNAPGCZBQ/T5z6mI3tMLAiBo+HKIpQItfrNjoSc+G4k="
     }
   },
   "cacheBootResources": true,

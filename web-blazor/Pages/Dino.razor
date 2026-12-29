@@ -1,13 +1,13 @@
 @page "/dino"
 @inject IJSRuntime JS
 
-<PageTitle>Cantoroz.uk · Canguro Runner</PageTitle>
+<PageTitle>Cantoroz.uk · Boris Game</PageTitle>
 
 <div style="min-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif;">
     <div style="max-width: 740px; width: 100%; background: #111115; border: 1px solid #27272a; border-radius: 18px; padding: 1.75rem; text-align: center;">
-        <h2 style="margin: 0 0 0.35rem; font-weight: 700;">Cantoroz <span style="color: #10b981;">Kangaroo</span></h2>
+        <h2 style="margin: 0 0 0.35rem; font-weight: 700;">Boris <span style="color: #10b981;">Game</span></h2>
         <p style="color: #a1a1aa; font-size: 0.9rem; margin: 0 0 1.25rem;">
-            Presiona <strong>Espacio</strong> (o haz clic / toca la pantalla) para que el canguro salte los obstáculos.
+            Presiona <strong>Espacio</strong> (o haz clic / toca la pantalla) para que Boris salte los muebles.
         </p>
 
         <canvas id="dinoCanvas" width="680" height="200" style="width: 100%; max-width: 680px; background: #09090b; border: 1px solid #27272a; border-radius: 12px; cursor: pointer;"></canvas>
@@ -32,49 +32,45 @@
                     const scoreEl = document.getElementById('dinoScore');
                     const statusEl = document.getElementById('dinoStatus');
 
-                    // Pixel art del canguro (cada '1' es un píxel de 3x3)
-                    const k1 = [
-                        '........11..11..',
-                        '........111111..',
-                        '.........111111.',
-                        '.........111011.',
-                        '.........11111..',
-                        '........11111...',
-                        '.......1111111..',
-                        '11....111111.1..',
-                        '.11..1111111....',
-                        '..1111111111....',
-                        '...11111111.....',
-                        '....111..11.....',
-                        '....11...111....',
-                        '...1111.........'
+                    // Pixel art de Boris (el gato, cada '1' es un píxel de 3x3)
+                    const cat1 = [
+                        '........1..1..',
+                        '........1111..',
+                        '.......110101.',
+                        '.......111111.',
+                        '11.....11111..',
+                        '.1....111111..',
+                        '.11..1111111..',
+                        '..111111111...',
+                        '...11111111...',
+                        '...111..111...',
+                        '...11....11...',
+                        '..111....111..'
                     ];
-                    const k2 = [
-                        '........11..11..',
-                        '........111111..',
-                        '.........111111.',
-                        '.........111011.',
-                        '.........11111..',
-                        '........11111...',
-                        '.......1111111..',
-                        '11....111111.1..',
-                        '.11..1111111....',
-                        '..1111111111....',
-                        '...11111111.....',
-                        '.....111..11....',
-                        '......11..111...',
-                        '......1111......'
+                    const cat2 = [
+                        '........1..1..',
+                        '........1111..',
+                        '.......110101.',
+                        '.......111111.',
+                        '.......11111..',
+                        '111...111111..',
+                        '..11.1111111..',
+                        '..111111111...',
+                        '...11111111...',
+                        '....111..11...',
+                        '.....11..11...',
+                        '.....111.111..'
                     ];
-                    const cactus = [
-                        '...11...',
-                        '...11...',
-                        '1..11..1',
-                        '1..11..1',
-                        '11111111',
-                        '...11...',
-                        '...11...',
-                        '...11...',
-                        '...11...'
+
+                    // Pixel art del mueble (sofá/sillón)
+                    const mueble = [
+                        '.11111111.',
+                        '1111111111',
+                        '1111111111',
+                        '1111111111',
+                        '1111111111',
+                        '1..1111..1',
+                        '1........1'
                     ];
 
                     function drawSprite(sprite, x, y, size, color) {
@@ -88,22 +84,22 @@
                         }
                     }
 
-                    let dino = { x: 45, y: 140, w: 42, h: 42, vy: 0, jump: -11.5, gravity: 0.6, grounded: true };
-                    let obstacle = { x: 680, y: 154, w: 24, h: 27, speed: 5.5 };
+                    let cat = { x: 45, y: 146, w: 42, h: 36, vy: 0, jump: -11.5, gravity: 0.6, grounded: true };
+                    let obstacle = { x: 680, y: 161, w: 30, h: 21, speed: 5.5 };
                     let score = 0, frame = 0, running = false, gameOver = false;
 
                     function reset() {
-                        dino.y = 140; dino.vy = 0; dino.grounded = true;
+                        cat.y = 146; cat.vy = 0; cat.grounded = true;
                         obstacle.x = 680; obstacle.speed = 5.5;
                         score = 0; frame = 0; gameOver = false; running = true;
                         scoreEl.textContent = '0';
-                        statusEl.textContent = '¡Salta los cactus!';
+                        statusEl.textContent = '¡Salta los muebles!';
                         loop();
                     }
 
                     function jump() {
                         if (!running || gameOver) { reset(); return; }
-                        if (dino.grounded) { dino.vy = dino.jump; dino.grounded = false; }
+                        if (cat.grounded) { cat.vy = cat.jump; cat.grounded = false; }
                     }
 
                     function loop() {
@@ -115,16 +111,16 @@
                         ctx.strokeStyle = '#27272a';
                         ctx.beginPath(); ctx.moveTo(0, 182); ctx.lineTo(680, 182); ctx.stroke();
 
-                        // Física Canguro
-                        dino.vy += dino.gravity;
-                        dino.y += dino.vy;
-                        if (dino.y >= 140) { dino.y = 140; dino.vy = 0; dino.grounded = true; }
+                        // Física de Boris
+                        cat.vy += cat.gravity;
+                        cat.y += cat.vy;
+                        if (cat.y >= 146) { cat.y = 146; cat.vy = 0; cat.grounded = true; }
 
-                        // Dibujar Canguro animado
-                        const sprite = (!dino.grounded || Math.floor(frame / 7) % 2 === 0) ? k1 : k2;
-                        drawSprite(sprite, dino.x, dino.y, 3, '#10b981');
+                        // Dibujar a Boris animado
+                        const sprite = (!cat.grounded || Math.floor(frame / 7) % 2 === 0) ? cat1 : cat2;
+                        drawSprite(sprite, cat.x, cat.y, 3, '#10b981');
 
-                        // Obstáculo (Cactus)
+                        // Obstáculo (Mueble)
                         obstacle.x -= obstacle.speed;
                         if (obstacle.x < -obstacle.w) {
                             obstacle.x = 680 + Math.random() * 160;
@@ -132,14 +128,14 @@
                             obstacle.speed += 0.15;
                             scoreEl.textContent = score;
                         }
-                        drawSprite(cactus, obstacle.x, obstacle.y, 3, '#f43f5e');
+                        drawSprite(mueble, obstacle.x, obstacle.y, 3, '#f59e0b');
 
-                        // Colisión (con margen justo para pixel art)
-                        if (dino.x + 12 < obstacle.x + obstacle.w - 4 &&
-                            dino.x + dino.w - 6 > obstacle.x + 4 &&
-                            dino.y + dino.h - 4 > obstacle.y + 4) {
+                        // Colisión
+                        if (cat.x + 12 < obstacle.x + obstacle.w - 4 &&
+                            cat.x + cat.w - 6 > obstacle.x + 4 &&
+                            cat.y + cat.h - 2 > obstacle.y + 3) {
                             running = false; gameOver = true;
-                            statusEl.textContent = '¡Chocaste! Pulsa Espacio o clic para reintentar';
+                            statusEl.textContent = '¡Boris chocó con el mueble! Pulsa Espacio o clic';
                             return;
                         }
 
@@ -154,7 +150,7 @@
                     // Dibujo inicial
                     ctx.strokeStyle = '#27272a';
                     ctx.beginPath(); ctx.moveTo(0, 182); ctx.lineTo(680, 182); ctx.stroke();
-                    drawSprite(k1, dino.x, dino.y, 3, '#10b981');
+                    drawSprite(cat1, cat.x, cat.y, 3, '#10b981');
                 })();
             ");
         }
