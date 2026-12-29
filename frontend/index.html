@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cantoroz · Monitor Financiero</title>
+  <title>Cantoroz · Monitor Financiero & IA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Aquí se incluye Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #09090b;
@@ -16,8 +18,6 @@
       --muted: #a1a1aa;
       --accent: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.12);
-      --fiat: #3b82f6;
-      --crypto: #a855f7;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,10 +30,7 @@
       padding: 2rem 1.25rem;
     }
 
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
+    .container { max-width: 980px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -41,37 +38,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      margin-bottom: 2.25rem;
+      margin-bottom: 2rem;
       padding-bottom: 1.25rem;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
+    .brand h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand h1 span { color: var(--accent); }
+    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
 
-    .brand h1 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand h1 span {
-      color: var(--accent);
-    }
-
-    .brand p {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
+    .actions { display: flex; align-items: center; gap: 0.75rem; }
 
     .status-pill {
       display: inline-flex;
@@ -87,11 +63,8 @@
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
     }
 
     button {
@@ -106,15 +79,20 @@
       transition: all 0.2s ease;
     }
 
-    button:hover {
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #052e16;
       border-color: var(--accent);
-      color: var(--accent);
+      font-weight: 600;
     }
+    button.primary:hover { opacity: 0.9; color: #052e16; }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 1.15rem;
+      margin-bottom: 1.75rem;
     }
 
     .card {
@@ -125,62 +103,21 @@
       display: flex;
       flex-direction: column;
       gap: 0.9rem;
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: #34343f;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .symbol {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .name {
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin-top: 0.15rem;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .symbol { font-size: 1.2rem; font-weight: 700; }
+    .name { color: var(--muted); font-size: 0.82rem; margin-top: 0.15rem; }
 
     .badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.25rem 0.55rem;
-      border-radius: 6px;
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+      padding: 0.25rem 0.55rem; border-radius: 6px;
     }
+    .badge.fiat { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .badge.crypto { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
 
-    .badge.fiat {
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-    }
-
-    .badge.crypto {
-      background: rgba(168, 85, 247, 0.15);
-      color: #c084fc;
-    }
-
-    .price-cop {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .price-usd {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 0.2rem;
-    }
+    .price-cop { font-size: 1.45rem; font-weight: 700; }
+    .price-usd { font-size: 0.88rem; color: var(--muted); margin-top: 0.2rem; }
 
     .card-footer {
       margin-top: auto;
@@ -192,12 +129,66 @@
       color: var(--muted);
     }
 
-    footer {
-      margin-top: 2.5rem;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
+    .chart-panel, .chat-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      margin-bottom: 1.75rem;
     }
+
+    .chart-header, .chat-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .chart-header h2, .chat-header h2 { font-size: 1.1rem; font-weight: 600; }
+    .chart-header p { font-size: 0.8rem; color: var(--muted); }
+
+    .chart-wrapper {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    input[type="text"], input[type="password"] {
+      background: #09090b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 150px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .msg { padding: 0.65rem 0.9rem; border-radius: 10px; font-size: 0.9rem; line-height: 1.45; }
+    .msg.user { background: #1e293b; align-self: flex-end; max-width: 85%; }
+    .msg.ia { background: #18181b; border: 1px solid var(--border); align-self: flex-start; max-width: 90%; }
+    .msg-meta { font-size: 0.72rem; color: var(--accent); margin-top: 0.35rem; }
+
+    .chat-form { display: flex; gap: 0.6rem; }
+    .chat-form input { flex: 1; }
+
+    footer { margin-top: 2rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
   </style>
 </head>
 <body>
@@ -205,11 +196,11 @@
     <header>
       <div class="brand">
         <h1>Cantoroz<span>.uk</span></h1>
-        <p>Monitor de divisas y criptomonedas · IAapply</p>
+        <p>Monitor financiero & analista IA local (Ollama + MCP)</p>
       </div>
       <div class="actions">
         <span class="status-pill"><span class="dot"></span> En línea</span>
-        <button onclick="cargarPrecios()">Actualizar</button>
+        <button onclick="cargarTodo()">Actualizar</button>
       </div>
     </header>
 
@@ -217,33 +208,61 @@
       <div class="card"><p style="color: var(--muted)">Cargando precios...</p></div>
     </main>
 
+    <!-- Sección del Gráfico -->
+    <section class="chart-panel">
+      <div class="chart-header">
+        <div>
+          <h2>Evolución comparativa (últimos 30 días)</h2>
+          <p>Variación porcentual (%) en COP respecto al primer día registrado</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="grafico"></canvas>
+      </div>
+    </section>
+
+    <section class="chat-panel">
+      <div class="chat-header">
+        <h2>Analista IA (PostgreSQL + MCP)</h2>
+        <input type="password" id="api-key" placeholder="Tu API Key..." oninput="guardarKey()" />
+      </div>
+      <div id="messages" class="chat-messages">
+        <div class="msg ia">Hola. Pregúntame sobre los precios de USD, EUR, ETH o DOGE.</div>
+      </div>
+      <form class="chat-form" onsubmit="enviarPregunta(event)">
+        <input type="text" id="pregunta" placeholder="Ej: ¿Cuánto vale 1 ETH en COP y en USD hoy?" required />
+        <button type="submit" class="primary" id="btn-enviar">Enviar</button>
+      </form>
+    </section>
+
     <footer>
       <p id="ultima-act">Sincronizando con PostgreSQL...</p>
     </footer>
   </div>
 
   <script>
-    const fmtCOP = new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      maximumFractionDigits: 2
-    });
+    const fmtCOP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 2 });
+    const fmtUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 6 });
 
-    const fmtUSD = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 6
-    });
+    const keyInput = document.getElementById('api-key');
+    const DEFAULT_KEY = 'BSj04FomjZ0iJ1n1-HvvI-SCIn3b3sc5';
+    keyInput.value = localStorage.getItem('cantoroz_api_key') || DEFAULT_KEY;
+    function guardarKey() { localStorage.setItem('cantoroz_api_key', keyInput.value.trim()); }
+
+    let chartInstance = null;
+    const COLORES = {
+      USD: '#10b981',
+      EUR: '#3b82f6',
+      ETH: '#a855f7',
+      DOGE: '#f59e0b'
+    };
 
     async function cargarPrecios() {
       const grid = document.getElementById('grid');
       const footer = document.getElementById('ultima-act');
       try {
         const res = await fetch('/api/precios');
-        if (!res.ok) throw new Error('Error consultando API');
         const json = await res.json();
-
         grid.innerHTML = json.datos.map(item => `
           <article class="card">
             <div class="card-top">
@@ -263,16 +282,132 @@
             </div>
           </article>
         `).join('');
-
-        const ahora = new Date().toLocaleTimeString('es-CO');
-        footer.textContent = `Última actualización: ${ahora} · Datos servidos desde api.cantoroz.uk`;
-      } catch (err) {
+        footer.textContent = `Última actualización: ${new Date().toLocaleTimeString('es-CO')} · api.cantoroz.uk`;
+      } catch {
         grid.innerHTML = `<div class="card"><p style="color:#f87171">No se pudieron cargar los precios.</p></div>`;
-        footer.textContent = 'Verifica que el servicio iaapply-api esté activo.';
       }
     }
 
-    cargarPrecios();
+    async function cargarGrafico() {
+      try {
+        const res = await fetch('/api/historial?dias=30');
+        const json = await res.json();
+        const datos = json.datos || [];
+
+        const fechas = [...new Set(datos.map(d => d.fecha))].sort();
+        const simbolos = [...new Set(datos.map(d => d.simbolo))];
+
+        const datasets = simbolos.map(sym => {
+          const mapa = {};
+          datos.filter(d => d.simbolo === sym).forEach(d => { mapa[d.fecha] = d.precio_cop; });
+          const base = fechas.map(f => mapa[f]).find(v => v != null && v > 0) || 1;
+          const serie = fechas.map(f => mapa[f] != null ? Number((((mapa[f] - base) / base) * 100).toFixed(2)) : null);
+
+          return {
+            label: sym,
+            data: serie,
+            borderColor: COLORES[sym] || '#71717a',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.3,
+            spanGaps: true
+          };
+        });
+
+        const ctx = document.getElementById('grafico').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: { labels: fechas, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#e4e4e7' } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label}: ${c.parsed.y >= 0 ? '+' : ''}${c.parsed.y}%`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#a1a1aa' }, grid: { color: '#232329' } },
+              y: {
+                ticks: { color: '#a1a1aa', callback: v => `${v}%` },
+                grid: { color: '#232329' }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Error cargando gráfico:', err);
+      }
+    }
+
+    function cargarTodo() {
+      cargarPrecios();
+      cargarGrafico();
+    }
+
+    function agregarMensaje(texto, clase, meta = '') {
+      const box = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = `msg ${clase}`;
+      div.textContent = texto;
+      if (meta) {
+        const m = document.createElement('div');
+        m.className = 'msg-meta';
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function enviarPregunta(e) {
+      e.preventDefault();
+      const input = document.getElementById('pregunta');
+      const btn = document.getElementById('btn-enviar');
+      const pregunta = input.value.trim();
+      const apiKey = keyInput.value.trim();
+      if (!pregunta) return;
+      if (!apiKey) {
+        agregarMensaje('Pega tu API Key en el campo de arriba antes de preguntar.', 'ia');
+        return;
+      }
+
+      agregarMensaje(pregunta, 'user');
+      input.value = '';
+      btn.disabled = true;
+      btn.textContent = 'Pensando...';
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
+          body: JSON.stringify({ pregunta })
+        });
+        const texto = await res.text();
+        let data;
+        try {
+          data = JSON.parse(texto);
+        } catch {
+          throw new Error(`El servidor tardó demasiado o respondió: ${texto.slice(0, 120)}`);
+        }
+        if (!res.ok) throw new Error(data.detail || 'Error en la consulta');
+        const meta = data.herramientas?.length ? `MCP: ${data.herramientas.join(', ')}` : '';
+        agregarMensaje(data.respuesta, 'ia', meta);
+      } catch (err) {
+        agregarMensaje(`Error: ${err.message}`, 'ia');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar';
+      }
+    }
+
+    cargarTodo();
   </script>
 </body>
 </html>
