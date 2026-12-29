@@ -261,7 +261,7 @@
       const grid = document.getElementById('grid');
       const footer = document.getElementById('ultima-act');
       try {
-        const res = await fetch('/api/precios');
+        const res = await fetch('https://api.cantoroz.uk/api/precios');
         const json = await res.json();
         grid.innerHTML = json.datos.map(item => `
           <article class="card">
@@ -290,7 +290,7 @@
 
     async function cargarGrafico() {
       try {
-        const res = await fetch('/api/historial?dias=30');
+        const res = await fetch('https://api.cantoroz.uk/api/historial?dias=30');
         const json = await res.json();
         const datos = json.datos || [];
 
@@ -384,7 +384,7 @@
       btn.textContent = 'Pensando...';
 
       try {
-        const res = await fetch('/api/chat', {
+        const res = await fetch('https://api.cantoroz.uk/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
           body: JSON.stringify({ pregunta })
